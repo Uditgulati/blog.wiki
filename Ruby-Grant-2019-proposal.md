@@ -619,8 +619,8 @@ A graph which is defined as a [pair](https://en.wikipedia.org/wiki/Ordered_pair 
 Graphs can be stored in possible ways:  
   
 
-+ A dense matrix. Uses $O(V^2)$ space. Usually used when the graph is near to being a complete graph. In other words, $E$ approaches $O(V^2)$.  
-+ A sparse matrix. Uses $O(V)$ space. Used when $E$ is of order of $O(V)$ like a tree.  
++ A dense matrix. Uses `O(V^2)` space. Usually used when the graph is near to being a complete graph. In other words, `E` approaches `O(V^2)`.  
++ A sparse matrix. Uses `O(V)` space. Used when `E` is of order of `O(V)` like a tree.  
   
 
 The second possibility is quite frequent and can be implemented using sparse storage.  
