@@ -232,7 +232,7 @@ This class provides a base class for all sparse matrices. It cannot be instantia
 *2. kron(A, B, format: 'CSR')*  
   
 
- Kronecker product of sparse matrices A and B. Returns kronecker product in a sparse matrix format.  
+ Kronecker product of sparse matrices A and B. Returns Kronecker product in a sparse matrix format.  
   
 
 *3. tril(A, format: 'CSR')*  
@@ -403,7 +403,7 @@ typedef struct COO_STRUCT
 **Diagonal**  
   
 
-Dia stores just the entries in the main diagonal as a one-dimensional array, so a diagonal n × n matrix requires only n entries. It is used when only the diagonal entries are non-zero. Methods to be implemented:  
+Diagonal stores just the entries in the main diagonal as a one-dimensional array, so a diagonal n × n matrix requires only n entries. It is used when only the diagonal entries are non-zero. Methods to be implemented:  
 
 +   get_dense_from_dia: This method will convert Dia storage to dense storage.  
 +   get_dia_from_dense: This method will convert dense storage to Dia storage. 
@@ -530,7 +530,7 @@ The following Elementwise operations would be supported.
 +	Trigonometric functions: `sin`, `cos`, `tan`, etc.
   
 
-Elementwise addition for **COO** is a follows:
+Elementwise addition for **COO** is as follows:
 
 ```c
 VALUE coo_add(VALUE self, VALUE another) {
@@ -600,7 +600,14 @@ I'll use the NIST Sparse BLAS library written in FORTRAN for these operation. Th
 ### Sparse linear algebra  
   
 
+The sparse linear algebra sub-module needs further research on which back-end to use as there isn't a LAPACK counterpart for sparse matrices. I have found a few possible alternatives, such as:
 
++    CBLAS - https://people.sc.fsu.edu/~jburkardt/c_src/csparse/csparse.html
++    Eigen - http://eigen.tuxfamily.org/index.php?title=Main_Page
+
+There's also a list of low-level libraries for sparse matrices here at http://www.netlib.org/utk/people/JackDongarra/la-sw.html.
+
+For the grant period, I'll focus more on graph sub-module to get completed and will also research on possible solutions for sparse linear algebra sub-module and will implement basic linear algebra functionalities such as finding matrix inverse, norm and determinant or finding solution to system of linear equations.
   
 
 ### Graph algorithms  
@@ -626,7 +633,7 @@ Following are of the popular graph algorithms which will be implemented as part 
 **Dijkstra's shortest path**  
   
 
-Dijkstra's algorithm is an algorithm for finding the shortest paths between nodes in a graph, which may represent, for example, road networks. It was conceived by computer scientist Edsger W. Dijkstra in 1956 and published three years later.
+Dijkstra's algorithm is an algorithm for finding the shortest paths between nodes in a graph, which may represent, for example, road networks.It was conceived by computer scientist Edsger W. Dijkstra in 1956 and published three years later.
 
 ```c
 /* 
@@ -668,7 +675,7 @@ void dijkstra(int source,int n) {
 **Breadth first search**  
   
 
-Breadth-first search is an algorithm for traversing or searching tree or graph data structures. It starts at the tree root (or some arbitrary node of a graph, sometimes referred to as a 'search key'[1]), and explores all of the neighbor nodes at the present depth prior to moving on to the nodes at the next depth level. 
+Breadth-first search is an algorithm for traversing or searching tree or graph data structures. It starts at the tree root (or some arbitrary node of a graph), and explores all of the neighbor nodes at the present depth prior to moving on to the nodes at the next depth level. 
 
 ```c
 /*
@@ -878,11 +885,23 @@ VALUE coo_from_nmatrix(VALUE self, VALUE nmat) {
 
 +	**COO to NMatrix**
    
-```c
-VALUE coo_to_nmatrix(VALUE self) {
-  //TODO
-  return INT2NUM(0);
-}
+```ruby
+class  COO
+
+  def to_nmatrix
+    ia = self.coords[0]
+    ja = self.coords[1]
+  
+    nm_elements = Array.new(self.shape[0]*self.shape[1], 0)
+    for i in (0...self.nzcount)
+      nm_index = (self.shape[1] * ia[i]) + ja[i]
+      nm_elements[nm_index] = self.elements[i]
+    end
+  
+    m = NMatrix.new self.shape, nm_elements
+    return m
+  end
+end
 ```
 
 **Numo-Narray**  
@@ -981,7 +1000,7 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
     
   
 
-+ Implement the `RubySparse::COO` class with elementwise operations.   
++ Implement the `RubySparse::COO` class with element-wise operations.   
 + Implement indexing for `RubySparse::COO`.   
 + Implement `Numo::Narray` and `NMatrix` interfaces for `RubySparse::COO`.   
     
@@ -991,7 +1010,7 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
     
   
 
-+ Implement the `RubySparse::CSR` class with elementwise operations.   
++ Implement the `RubySparse::CSR` class with element-wise operations.   
 + Implement indexing for `RubySparse::CSR`.   
 + Implement `Numo::Narray` and `NMatrix` interfaces for `RubySparse::CSR`.   
     
@@ -1001,7 +1020,7 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
     
   
 
-+ Implement the `RubySparse::CSC` class with elementwise operations.   
++ Implement the `RubySparse::CSC` class with element-wise operations.   
 + Implement indexing for `RubySparse::CSC`.   
 + Implement `Numo::Narray` and `NMatrix` interfaces for `RubySparse::CSC`.   
     
@@ -1011,7 +1030,7 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
     
   
 
-+ Implement the `RubySparse::DIA` class with elementwise operations.   
++ Implement the `RubySparse::DIA` class with element-wise operations.   
 + Implement indexing for `RubySparse::DIA`.   
 + Implement `Numo::Narray` and `NMatrix` interfaces for `RubySparse::DIA`.   
     
@@ -1032,7 +1051,7 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
 
 + Add serialization support for sparse matrix classes.   
 + Implement `load()` and `save()` methods.   
-+ Implement tests for sparse storages elementwise operations.   
++ Implement tests for sparse matrix element-wise operations.   
     
   
 
@@ -1069,7 +1088,7 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
     
   
 
-+ Implement `RubySparse::Graph` bfs and dfs algorithms.   
++ Implement `RubySparse::Graph` BFS and DFS algorithms.   
 + Add `depth_first_order()` and `breadth_first_order()` functions.   
 + Add `depth_first_tree()` and `breadth_first_tree()` functions.   
 + Implement Dijkstra's shortest path algorithm.   
@@ -1080,7 +1099,7 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
     
   
 
-+ Implement Floyd warshall algorithm.   
++ Implement Floyd Warshall algorithm.   
 + Implement Bellman Ford algorithm.   
 + Implement Minimum spanning tree algorithm.   
 + Implement Maximum bipartite matching algorithm.   
@@ -1122,7 +1141,7 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
 
 + Release `ruby-sparse` gem.   
 + Create benchmarks for the library.   
-+ Create graph plots for the benchmarks and comparision will other libraries.   
++ Create graph plots for the benchmarks and comparison will other libraries.   
     
   
 
@@ -1132,8 +1151,8 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
 
 + `RubySparse::Linalg` and `RubySparse::Graph` modules with proper tests.   
 + Documentation for the code written so far.   
-+ Proper benchmarks for core functionlities.   
-+ Grpah plots of benchmarks and comparision with respect to other similar libraries.   
++ Proper benchmarks for core functionalities.   
++ Graph plots of benchmarks and comparison with respect to other similar libraries.   
     
   
 
@@ -1161,6 +1180,6 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
 ## Technical Advisor
 
 
-I have asked my GSoC 2019 mentor Prasun Anannd to advise me on this project. Prasun works as a software engineer at [Quansight](https://www.quansight.com/) ans is currently working on the [Pytorch](https://pytorch.org/) library.
+I have asked my GSoC 2019 mentor Prasun Anand to advise me on this project. Prasun works as a software engineer at [Quansight](https://www.quansight.com/) ans is currently working on the [Pytorch](https://pytorch.org/) library.
 
 https://www.prasunanand.com/about/
