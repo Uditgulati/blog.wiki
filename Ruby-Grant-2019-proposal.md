@@ -343,7 +343,7 @@ The compressed sparse row (CSR) or Yale format represents a matrix M by three (o
 +   get_csr_from_dense: This method will convert dense storage to CSR storage.  
 
 ```c
-typedef  struct CSR_STRUCT
+typedef struct CSR_STRUCT
 {
   sp_dtype dtype;
   size_t ndims;
@@ -365,7 +365,7 @@ CSC is similar to CSR except that values are read first by column, a row index i
 +   get_csc_from_dense: This method will convert dense storage to CSC storage.  
 
 ```c
-typedef  struct CSC_STRUCT
+typedef struct CSC_STRUCT
 {
   sp_dtype dtype;
   size_t ndims;
@@ -387,7 +387,7 @@ COO stores a list of (row, column, value) tuples. Ideally, the entries are sorte
 + get_coo_from_dense: This method will convert dense storage to COO storage.   
 
 ```c
-typedef  struct COO_STRUCT
+typedef struct COO_STRUCT
 {
   sp_dtype dtype;
   size_t ndims;
@@ -409,7 +409,7 @@ Dia stores just the entries in the main diagonal as a one-dimensional array, so 
 +   get_dia_from_dense: This method will convert dense storage to Dia storage. 
 
 ```c
-typedef  struct DIA_STRUCT
+typedef struct DIA_STRUCT
 {
   sp_dtype dtype;
   size_t ndims;
@@ -419,6 +419,32 @@ typedef  struct DIA_STRUCT
   size_t* offset;
 }dia_matrix;
 ``` 
+
+### Modules and classes initialization
+
+Initialization code for **RubySparse** and it's modules and classes is as following:
+
+```c
+VALUE RubySparse = Qnil;
+VALUE SparseMatrix = Qnil;
+VALUE COO = Qnil;
+
+void  Init_sparse() {
+  RubySparse   =  rb_define_module("RubySparse");
+  SparseMatrix =  rb_define_class_under(RubySparse, "SparseMatrix", rb_cObject);
+  COO          =  rb_define_class_under(RubySparse, "COO", rb_cObject);
+  
+  rb_define_alloc_func(COO, coo_alloc);
+  rb_define_method(COO, "initialize", coo_init, -1);
+  rb_define_method(COO, "shape", coo_get_shape, 0);
+  rb_define_method(COO, "elements", coo_get_elements, 0);
+  rb_define_method(COO, "coords", coo_get_coords, 0);
+  rb_define_method(COO, "nzcount", coo_get_count, 0);
+  rb_define_method(COO, "dim", coo_get_ndims, 0);
+  
+  rb_define_method(COO, "+", coo_add, 1);
+}
+```
 
 The sparse matrix initialization of **COO** is as following:
 
@@ -699,7 +725,7 @@ void dfs(int s) {
 **Minimum spanning tree**  
 
 
-MST using prim's algorithm. This sample implementation is for finding the total weight of minimum spanning tree.
+MST using Prim's algorithm. This sample implementation is for finding the total weight of minimum spanning tree.
 
 ```c
 /* 
@@ -755,14 +781,10 @@ int prim(int source) {
 A matching in a Bipartite Graph is a set of the edges chosen in such a way that no two edges share an endpoint. A maximum matching is a matching of maximum size (maximum number of edges). In a maximum matching, if any edge is added to it, it is no longer a matching. There can be more than one maximum matchings for a given Bipartite Graph. 
 
 ```c
-// Maximum bipartite matching.
-//
-// Running time: O(|E| |V|)
-//
-// INPUT: w[i][j] = edge between row node i and column node j
-// OUTPUT: mr[i] = assignment for row node i, -1 if unassigned
-// mc[j] = assignment for column node j, -1 if unassigned
-// function returns number of matches made
+/*
+ Maximum bipartite matching
+ Time complexity: O(E * V)
+*/
 typedef vector<int> VI;
 typedef vector<VI> VVI;
 bool FindMatch(int i, const VVI &w, VI &mr, VI &mc, VI &seen) {
@@ -882,19 +904,73 @@ Serialization support will be implemented as `load` and `save` methods in `io/se
 **Tests**  
   
 
-RSpec will be used for tests.  
+RSpec will be used for tests. Tests can be found [here](https://github.com/SciRuby/ruby-sparse/tree/master/test).  
   
 
 Tests structure will be as follows:  
-  
 
-**Documentation**  
-  
+```ruby
+$LOAD_PATH.unshift File.expand_path('../../lib', __FILE__)
+require 'sparse'
+require 'minitest/autorun'
 
-Yard will be used for documentation.  
+class COO::CreationTest < Minitest::Test
 
-Documentation structure will be as follows:   
-    
+  def setup
+    @n = RubySparse::COO.new [3, 3], [1, 2, 3], [0, 1, 2], [0, 1, 2]
+  end
+
+  def test_ndims
+    assert_equal 2, @n.dim
+  end
+
+  def test_shape
+    assert_equal [3, 3], @n.shape
+  end
+
+  def test_elements
+    assert_equal [1, 2, 3], @n.elements
+  end
+
+  def test_coords
+    assert_equal [[0, 1, 2], [0, 1, 2]], @n.coords
+  end
+
+  def test_count
+    assert_equal 3, @n.nzcount
+  end
+
+end
+
+
+class COO::ElementWiseTest < Minitest::Test
+
+  def setup
+    @left = RubySparse::COO.new [3, 3], [1, 2, 3], [0, 1, 2], [0, 1, 2]
+    @right = RubySparse::COO.new [3, 3], [3, 2, 3], [0, 1, 2], [2, 2, 2]
+  end
+
+  def test_add
+    result = RubySparse::COO.new [3, 3], [1, 3, 2, 2, 6], [0, 0, 1, 1, 2], [0, 2, 1, 2, 2]
+    answer = @left + @right
+    assert_equal answer.dim, result.dim
+    assert_equal answer.shape, result.shape
+    assert_equal answer.nzcount, result.nzcount
+    assert_equal answer.elements, result.elements
+    assert_equal answer.coords, result.coords
+  end
+
+end
+```
+ 
+
+`Yard` will be used for documentation.
+
+
+## Library usage examples
+
+
+The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/examples) gives a gist of usage of this library. The syntax is Ruby-like.
   
 
 ## Timeline   
@@ -1074,8 +1150,7 @@ Documentation structure will be as follows:
     
   
 
-## Future Work   
-    
+## Future Work
   
 
 + The library can be extended to support arbitrary dimensional sparse arrays.   
@@ -1086,3 +1161,6 @@ Documentation structure will be as follows:
 ## Technical Advisor
 
 
+I have asked my GSoC 2019 mentor Prasun Anannd to advise me on this project. Prasun works as a software engineer at [Quansight](https://www.quansight.com/) ans is currently working on the [Pytorch](https://pytorch.org/) library.
+
+https://www.prasunanand.com/about/
