@@ -1180,6 +1180,6 @@ The [example files](https://github.com/Uditgulati/ruby-sparse/tree/examples/exam
 ## Technical Advisor
 
 
-I have asked my GSoC 2019 mentor Prasun Anand to advise me on this project. Prasun works as a software engineer at [Quansight](https://www.quansight.com/) ans is currently working on the [Pytorch](https://pytorch.org/) library.
+I have asked my GSoC 2019 mentor Prasun Anand to advise me on this project. Prasun works as a software engineer at [Quansight](https://www.quansight.com/) and is currently working on the [Pytorch](https://pytorch.org/) library.
 
 https://www.prasunanand.com/about/
