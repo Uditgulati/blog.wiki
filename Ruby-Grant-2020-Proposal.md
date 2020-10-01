@@ -91,9 +91,10 @@ These types are explained in Technical details section with implementation detai
 ## Motivation  
   
 
-NumRuby has made some huge improvements in terms of speed and code simplicity as compared to the previous implementation NMatrix, but it still has scope of few more improvements and views being one of the significant ones. It will make it a lot smooth to do slicing, broadcasting or to do matrix assignment operation. 
+NumRuby has made some huge improvements in terms of speed and code simplicity as compared to the previous implementation NMatrix, but it still has scope for few more improvements and views being one of the significant ones. It will make it a lot smooth to do slicing, broadcasting or to do matrix assignment operation. 
 
-<one more para on NumRuby and on buffer protocol>
+
+Having views implemented for NumRuby will also help in interfacing the library with other matrix libraries having views support. This will help in faster interfacing with libraries such as Daru, Numo-Narray and Ruby-Sparse. This will be achieved by skipping the copying of underlying matrix data values and instead pointing directly to that underlying data using a custom buffer protocol.
 
 
 While many popular languages have sparse storage support (either in standard library or as a third-party library), Ruby doesn't have a good support for it. This projects aims to fill this gap by implementing a sparse storage library for Ruby environment which is fast, easy to use, API rich and highly compatible with popular dense storage libraries such as Numo-Narray and NumRuby (Re-implementation of NMatrix).
@@ -156,14 +157,14 @@ numruby
 
 ```c
 typedef struct bufferinfo{
-	void *buf;
-	nmatrix *obj;        /* owned reference */
-	nm_dtype dtype;
-	int readonly;
-	size_t ndims;
-	size_t count;
-	size_t* shape;
-    size_t *stride;
+  void *buf;
+  nmatrix *obj;        /* owned reference */
+  nm_dtype dtype;
+  int readonly;
+  size_t ndims;
+  size_t count;
+  size_t* shape;
+  size_t *stride;
 }nm_buffer;
 ```
 
@@ -895,7 +896,8 @@ These [example files](https://github.com/Uditgulati/ruby-sparse/tree/changes/exa
     
   
 
-+  
++ Implement custom buffer protocol of NMatrix.
++ Implement matrix assignment using views.
     
   
 
@@ -903,7 +905,8 @@ These [example files](https://github.com/Uditgulati/ruby-sparse/tree/changes/exa
     
   
 
-+  
++ Implement matrix slicing, broadcasting using views
++ Benchmarks and possible bug fixes for views.
     
   
 
@@ -965,7 +968,7 @@ These [example files](https://github.com/Uditgulati/ruby-sparse/tree/changes/exa
 + Implementation of proper interfaces for dense storage (or dense arrays) libraries, namely, Numo-Narray and NumRuby.   
 + Implement a linear algebra and a graph module for sparse matrices.   
 + Proper documentation and strong tests.   
-+ Release of `sparse-storage` gem.   
++ Release of  `numruby` and `sparse-storage` gems.   
     
   
 
